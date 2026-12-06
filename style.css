@@ -1,0 +1,77 @@
+.estante{
+    max-width: 900px;
+    margin: 0 auto;
+    padding: 20px;
+    background: #8b5a2b;
+    border-radius: 8px;
+}
+
+.prateleira{
+    margin-bottom: 20px;
+}
+
+.livros{
+    display: flex;
+    align-items: flex-end;
+    gap: 4px;
+    border-bottom: 10px solid #5a3a1a;
+    padding: 0 10px;
+    min-height: 60px;
+}
+
+.livro{
+    --cor: #dbb88a;
+    width: var(--largura, 30px);
+    height: var(--altura, 100px);
+    writing-mode: vertical-rl;
+    color: #3b2412;
+    font-family: Arial, Helvetica, sans-serif;
+    font-size: small;
+    border: 3px solid var(--cor);
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    cursor: pointer;
+}
+
+.livro.lido{
+    background-color: var(--cor);
+}
+
+.livro.nao-lido{
+    background-color: color-mix(in srgb, var(--cor) 50%, transparent);
+}
+
+.modal{
+    position: fixed;
+    inset: 0;
+    background: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.modal[hidden]{
+    display: none;
+}
+
+.modal-conteudo{
+    background: #fff8ee;
+    padding: 20px;
+    border-radius: 8px;
+    max-width: 420px;
+    width: 90%;
+    font-family: Arial, Helvetica, sans-serif;
+
+}
+
+label {
+    display: block;
+    margin-bottom: 8px;
+}
+
+.prateleira-cabecalho{
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}

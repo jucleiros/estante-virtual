@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Minha Estante Virtual</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="script.js" defer></script>
+</head>
+<body>
+    <h1>Estante de Julia</h1>
+
+    <div class="controles-zoom">
+        <button id="zoom-menos">-</button>
+        <span id="zoom-valor">100%</span>
+        <button id="zoom-mais">+</button>
+    </div>
+
+    <div class="acoes">
+        <button id="btn-novo-livro">+ Adicionar livro</button>
+        <button id="btn-nova-prateleira">+ Nova prateleira</button>
+    </div>
+
+    <main class="estante"></main>
+
+    <div class="modal" id="modal" hidden>
+        <div class="modal-conteudo">
+            <button id="modal-fechar" aria-label="Fechar">x</button>
+            <h2 id="modal-titulo"></h2>
+            <p id="modal-autor"></p>
+            <p>Páginas: <span id="modal-paginas"></span></p>
+            <p>Status: <span id="modal-status"></span></p>
+            <p>Lido em: <span id="modal-leitura"></span></p>
+            <p>Nota: <span id="modal-nota"></span></p>
+            <p id="modal-resenha"></p>
+            <button id="modal-alternar-lido"></button>
+            <button id="modal-editar">Editar</button>
+            <button id="modal-remover">Remover</button>
+        </div>
+    </div>
+
+    <div class="modal" id="modal-form" hidden>
+        <div class="modal-conteudo">
+            <h2 id="form-titulo">Adicionar livro</h2>
+            <form id="form-livro">
+                <label>Título <input type="text" id="campo-titulo" required></label>
+                <label>Autor <input type="text" id="campo-autor" required></label>
+                <label>Páginas <input type="number" id="campo-paginas" min="1" required></label>
+                <label>Prateleira <select id="campo-prateleira" required></select></label>
+                <label><input type="checkbox" id="campo-lido"> Já li</label>
+
+                <div id="campos-leitura" hidden>
+                    <label>Data de leitura <input type="date" id="campo-data"></label>
+                    <label>Nota <input type="number" id="campo-nota" min="1" max="5"></label>
+                </div>
+
+                <label>Resenha (opcional) <textarea id="campo-resenha"></textarea></label>
+
+                <button type="submit">Salvar</button>
+                <button type="button" id="form-cancelar">Cancelar</button>
+            </form>
+        </div>
+    </div>
+
+</body>
+</html>
+
+<!-- #dbb88a (a sua) · #c98f6b · #b5a27a · #a3b18a · #8fa3ad · #c9a0a0 -->
