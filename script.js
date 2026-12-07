@@ -444,3 +444,24 @@ document.getElementById("btn-nova-prateleira").addEventListener("click", functio
         renderizarEstante();
     }
 });
+//Exportar importar JSON
+function exportarDados() {
+    const conteudo = {
+        versao: 1,
+        exportadoEm: new Date().toISOString(),
+        prateleiras: prateleiras,
+        livros: livros
+    };
+    const texto = JSON.stringify(conteudo, null, 2);
+    const arquivo = new Blob([texto], {type: "application/json" });
+    const url = URL.createObjectURL(arquivo);
+
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "estante-virtual.json";
+    link.click();
+
+    URL.revokeObjectURL(url);
+}
+
+document.getElementById("btn-exportar").addEventListener("click", exportarDados);
