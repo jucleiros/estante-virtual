@@ -247,8 +247,8 @@ function carregarDados(){
 }
 
 const dadosAtuais = carregarDados();
-const prateleiras = dadosAtuais.prateleiras;
-const livros = dadosAtuais.livros;
+let prateleiras = dadosAtuais.prateleiras;
+let livros = dadosAtuais.livros;
 
 // Feito na etapa 3
 function criarLivro(livro){
@@ -465,3 +465,72 @@ function exportarDados() {
 }
 
 document.getElementById("btn-exportar").addEventListener("click", exportarDados);
+
+const inputArquivo = document.getElementById("arquivo-importar");
+
+document.getElementById("btn-importar").addEventListener("click", function() {
+    inputArquivo.click();
+});
+
+inputArquivo.addEventListener("change", function () {
+    const arquivo = inputArquivo.files[0];
+    if (!arquivo) return;
+
+    const leitor = new FileReader();
+    leitor.onload = function () {
+        importarDados(leitor.result);
+        inputArquivo.value = "";
+    };
+    leitor.readAsText(arquivo);
+});
+
+function importarDados(texto) {
+    let dados;
+    try {
+        dados = JSON.parse(texto);
+    } catch (erro) {
+        alert("Arquivo inválido: não é um JSON legível.");
+        return;
+    } 
+
+    if (!dadosValidos(dados)) {
+        alert("Arquivo inválido: não parece ser uma estante exportada.");
+        return;
+    }
+
+    const resumo = dados.prateleiras.length + " prateleiras e " + dados.livros.length + " livros";
+    if (!confirm("Isso vai SUBSTITUIR todos os dados atuais por " + resumo + ". Exporte antes se quiser guardar a versão atual. Continuar?")){
+        return;
+    }
+
+    prateleiras = dados.prateleiras;
+    livros = dados.livros;
+    salvarDados();
+    renderizarEstante();
+}
+
+function dadosValidos(dados) {
+    if (!dados || !Array.isArray(dados.prateleiras) || !Array.isArray(dados.livros)) {
+        return false;
+    }
+
+    const prateleirasOk = dados.prateleiras.every(function(p) {
+        return typeof p.id === "number" && typeof p.nome === "string";
+    });
+
+    const livrosOk = dados.livros.every(function (livro) {
+        return typeof livro.id === "number" 
+        && typeof livro.prateleiraId === "number" 
+        && typeof livro.titulo === "string" 
+        && typeof livro.autor === "string" 
+        && typeof livro.paginas === "number";
+    });
+
+    const prateleirasExistem = dados.livros.every(function(livro) {
+        return dados.prateleiras.some(function(prateleira) {
+            return prateleira.id === livro.prateleiraId;
+        });
+    });
+
+    return prateleirasOk && livrosOk && prateleirasExistem;
+}
