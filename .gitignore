@@ -11,3 +11,6 @@ __pycache__/
 
 # Configurações do editor
 .vscode/
+
+#Estante virtual
+estante-virtual*.json
