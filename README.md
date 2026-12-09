@@ -12,6 +12,7 @@ Site interativo para organizar meus livros em prateleiras, feito com HTML, CSS e
 - Criar, renomear e remover prateleiras
 - Marcar livros como lidos ou não lidos
 - Dados salvos no navegador (localStorage)
+- Importar e exportar a estante em JSON
 
 ## Tecnologias
 
@@ -25,7 +26,7 @@ Baixe o projeto e abra o arquivo `index.html` no navegador.
 
 ## Próximos passos
 
-- Importar e exportar a estante em JSON
+- Iniciar a parte de back-end
 - Suporte a vários usuários
 
 ## Autora
