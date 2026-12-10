@@ -48,8 +48,6 @@ function calcularLargura(paginas){
     return Math.min(Math.max(paginas/10, 24), 70)
 }
 
-
-//3 opções de fechar Modal
 function fecharModal() {
   modal.hidden = true;
 };
@@ -72,185 +70,13 @@ document.getElementById("modal-alternar-lido").addEventListener("click", functio
     abrirModal(livroAberto);
 })
 
-// Etapa 3: gerar a estante a partir de dados + Etapa 4: Persistência
-
-const prateleirasIniciais = [
-    {id: 1, nome: "Ficção"},
-    {id: 2, nome: "Fantasia"},
-    {id: 3, nome: "Suspense"}
-];
-
-const livrosIniciais = [
-    {
-        id: 1,
-        prateleiraId: 1,
-        titulo: "Dom Casmurro",
-        autor: "Machado de Assis",
-        paginas: 256,
-        altura: 130,
-        lido: true,
-        dataLeitura: "2025-03-14",
-        nota: 5,
-        resenha: ""
-    },
-    {
-        id: 2,
-        prateleiraId: 1,
-        titulo: "1984",
-        autor: "George Orwell",
-        paginas: 386,
-        altura: 110,
-        lido: false,
-        dataLeitura: null,
-        nota: null,
-        resenha: ""
-    },
-    {
-        id: 3,
-        prateleiraId: 1,
-        titulo: "O Hobbit",
-        autor: "J. R. R. Tolkien",
-        paginas: 336,
-        altura: 90,
-        lido: true,
-        dataLeitura: "2024-12-03",
-        nota: 5,
-        resenha: ""
-    },
-    {
-        id: 4,
-        prateleiraId: 1,
-        titulo: "Tom Lake",
-        autor: "Ann Patchett",
-        paginas: 368,
-        altura: 90,
-        lido: false,
-        dataLeitura: null,
-        nota: null,
-        resenha: ""
-    },
-    {
-        id: 5,
-        prateleiraId: 2,
-        titulo: "Mistborn: o império final",
-        autor: "Brandon Sanderson",
-        paginas: 715,
-        altura: 110,
-        lido: true,
-        dataLeitura: "2025-12-23",
-        nota: 5,
-        resenha: ""
-    },
-    {
-        id: 6,
-        prateleiraId: 2,
-        titulo: "O caminho dos reis",
-        autor: "Brandon Sanderson",
-        paginas: 1240,
-        altura: 130,
-        lido: false,
-        dataLeitura: null,
-        nota: null,
-        resenha: ""
-    },
-    {
-        id: 7,
-        prateleiraId: 2,
-        titulo: "A sombra dos deuses",
-        autor: "John Gwynne",
-        paginas: 568,
-        altura: 100,
-        lido: true,
-        dataLeitura: "2026-01-25",
-        nota: 4,
-        resenha: ""
-    },
-    {
-        id: 8,
-        prateleiraId: 2,
-        titulo: "A guerra da papoula",
-        autor: "R. F. Kuang",
-        paginas: 510,
-        altura: 90,
-        lido: false,
-        dataLeitura: null,
-        nota: null,
-        resenha: ""
-    },
-    {
-        id: 9,
-        prateleiraId: 3,
-        titulo: "A paciente silenciosa",
-        autor: "Alex Michaelides",
-        paginas: 349,
-        altura: 100,
-        lido: true,
-        dataLeitura: "2023-06-23",
-        nota: 5,
-        resenha: ""
-    },
-    {
-        id: 10,
-        prateleiraId: 3,
-        titulo: "O segredo de Chimneys",
-        autor: "Agatha Christie",
-        paginas: 302,
-        altura: 120,
-        lido: false,
-        dataLeitura: null,
-        nota: null,
-        resenha: ""
-    },
-    {
-        id: 11,
-        prateleiraId: 3,
-        titulo: "Morte no Nilo",
-        autor: "Agatha Christie",
-        paginas: 318,
-        altura: 90,
-        lido: true,
-        dataLeitura: "2022-01-09",
-        nota: 5,
-        resenha: ""
-    },
-    {
-        id: 12,
-        prateleiraId: 3,
-        titulo: "Irebu",
-        autor: "Larissa Brasil",
-        paginas: 300,
-        altura: 90,
-        lido: false,
-        dataLeitura: null,
-        nota: null,
-        resenha: ""
-    }
-]
-// Início da etapa 4 é essa chave storage
-const CHAVE_STORAGE = "estante-virtual-dados";
-
 function salvarDados() {
-    const dados = { prateleiras: prateleiras, livros: livros };
-    localStorage.setItem(CHAVE_STORAGE, JSON.stringify(dados));
+    // provisório: na 6D e 6E cada ação passa a chamar a API
 }
 
-function carregarDados(){
-    try {
-        const texto = localStorage.getItem(CHAVE_STORAGE);
-        if (texto) {
-            return JSON.parse(texto)
-        }
-    } catch(erro) {
-        console.error("Não foi possível ler os dados salvos:", erro);
-    } 
-    return { prateleiras: prateleirasIniciais, livros: livrosIniciais };
-}
+let prateleiras = [];
+let livros = [];
 
-const dadosAtuais = carregarDados();
-let prateleiras = dadosAtuais.prateleiras;
-let livros = dadosAtuais.livros;
-
-// Feito na etapa 3
 function criarLivro(livro){
     const el = document.createElement("div");
     el.classList.add("livro", livro.lido ? "lido" : "nao-lido");
@@ -324,9 +150,7 @@ function renderizarEstante() {
     });
 }
 
-renderizarEstante();
 
-//Etapa 5a: adicionar livro
 const modalForm = document.getElementById("modal-form");
 const form = document.getElementById("form-livro");
 const campoLido = document.getElementById("campo-lido");
@@ -420,12 +244,12 @@ document.addEventListener("keydown", function(event){
         fecharFormulario();
     };
 });
-//Etapa 5b
+
 document.getElementById("modal-editar").addEventListener("click", function() {
     fecharModal();
     abrirFormulario(livroAberto);
 });
-//Etapa 5c
+
 document.getElementById("modal-remover").addEventListener("click", function () {
     if (confirm('Remover "' + livroAberto.titulo + '" da estante?')) {
         const posicao = livros.indexOf(livroAberto);
@@ -435,7 +259,7 @@ document.getElementById("modal-remover").addEventListener("click", function () {
         fecharModal();
     }
 });
-// Etapa 5d
+
 document.getElementById("btn-nova-prateleira").addEventListener("click", function() {
     const nome = prompt("Nome da nova prateleira:");
     if (nome !== null && nome.trim() !== "") {
@@ -534,3 +358,25 @@ function dadosValidos(dados) {
 
     return prateleirasOk && livrosOk && prateleirasExistem;
 }
+
+async function carregarDoServidor() {
+    const resposta = await fetch("/api/dados");
+    if (!resposta.ok) {
+        throw new Error("Erro ao carregar dados: " + resposta.status);
+    }
+    const dados = await resposta.json();
+    prateleiras = dados.prateleiras;
+    livros = dados.livros;
+}
+
+async function iniciar() {
+    try {
+        await carregarDoServidor();
+        renderizarEstante();
+    } catch (erro) {
+        console.error(erro);
+        alert("Não foi possível carregar a estante. O servidor está rodando?")
+    }
+}
+
+iniciar();
