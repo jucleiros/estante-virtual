@@ -67,3 +67,55 @@ def substituir_dados(prateleiras, livros):
                 )
     finally:
         conexao.close()
+
+def buscar_livro(livro_id):
+    conexao = conectar()
+    linha = conexao.execute("SELECT * FROM livros WHERE id = ?", (livro_id,)).fetchone()
+    conexao.close()
+    if linha is None:
+        return None
+    livro = dict(linha)
+    livro["lido"] = bool(livro["lido"])
+    return livro
+
+def criar_livro(dados):
+    conexao = conectar()
+    try:
+        with conexao:
+            cursor = conexao.execute(
+                "INSERT INTO livros (prateleiraId, titulo, autor, paginas, altura, lido, dataLeitura, nota, resenha) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
+                (dados["prateleiraId"], dados["titulo"], dados["autor"], dados["paginas"],
+                 dados["altura"], dados["lido"], dados.get("dataLeitura"), dados.get("nota"),
+                 dados.get("resenha") or "")
+            )
+            novo_id = cursor.lastrowid
+    finally:
+        conexao.close()
+    return buscar_livro(novo_id)
+
+def remover_livro(livro_id):
+    conexao = conectar()
+    try:
+        with conexao:
+            cursor = conexao.execute("DELETE FROM livros WHERE id = ?", (livro_id,))
+            return cursor.rowcount > 0
+    finally:
+        conexao.close()
+
+def atualizar_livro(livro_id, dados):
+    conexao = conectar()
+    try:
+        with conexao:
+            cursor = conexao.execute(
+                "UPDATE livros SET prateleiraId = ?, titulo = ?, autor = ?, paginas = ?, "
+                "lido = ?, dataLeitura = ?, nota = ?, resenha = ? WHERE id = ?",
+                (dados["prateleiraId"], dados["titulo"], dados["autor"], dados["paginas"],
+                 dados["lido"], dados.get("dataLeitura"), dados.get("nota"), dados.get("resenha") or "", livro_id)
+                )
+            alterou = cursor.rowcount > 0
+    finally:
+        conexao.close()
+
+    if not alterou:
+        return None
+    return buscar_livro(livro_id)
