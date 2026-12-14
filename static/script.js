@@ -63,12 +63,21 @@ document.addEventListener("keydown", function(event){
         fecharModal();
     };
 });
-document.getElementById("modal-alternar-lido").addEventListener("click", function(){
-    livroAberto.lido = !livroAberto.lido;
-    salvarDados();
-    renderizarEstante();
-    abrirModal(livroAberto);
-})
+
+document.getElementById("modal-alternar-lido").addEventListener("click", async function () {
+    const atualizado = Object.assign({}, livroAberto, { lido: !livroAberto.lido });
+    try {
+        await chamarApi("/api/livros/" + livroAberto.id, "PUT", atualizado);
+        await carregarDoServidor();
+        renderizarEstante();
+        const livroNovo = livros.find(function (livro) {
+            return livro.id === livroAberto.id;
+        });
+        abrirModal(livroNovo);
+    } catch (erro) {
+        alert("Não foi possível atualizar: " + erro.message);
+    }
+});
 
 function salvarDados() {
     // provisório: na 6D e 6E cada ação passa a chamar a API
@@ -207,7 +216,7 @@ document.getElementById("btn-novo-livro").addEventListener("click", function(){
 
 document.getElementById("form-cancelar").addEventListener("click", fecharFormulario);
 
-form.addEventListener("submit", function(event) {
+form.addEventListener("submit", async function(event) {
     event.preventDefault();
 
     const lido = campoLido.checked;
@@ -222,18 +231,20 @@ form.addEventListener("submit", function(event) {
         resenha: document.getElementById("campo-resenha").value.trim()
     }
 
-    if (livroEmEdicao) {
-        Object.assign(livroEmEdicao, dados);
-    } else {
-        dados.id = Date.now();
-        dados.altura = Math.floor(Math.random() * 41) + 90;
-        livros.push(dados);
+    try {
+        if (livroEmEdicao) {
+            await chamarApi("/api/livros/" + livroEmEdicao.id, "PUT", dados);
+        } else {
+            await chamarApi("/api/livros", "POST", dados)
+        }
+        await carregarDoServidor();
+        renderizarEstante();
+        fecharFormulario();
+    } catch (erro) {
+        alert("Não foi possível salvar: " + erro.message);
     }
+});
 
-    salvarDados();
-    renderizarEstante();
-    fecharFormulario();
-})
 modalForm.addEventListener("click", function(event){
     if (event.target === modalForm) {
         fecharFormulario();
@@ -250,13 +261,15 @@ document.getElementById("modal-editar").addEventListener("click", function() {
     abrirFormulario(livroAberto);
 });
 
-document.getElementById("modal-remover").addEventListener("click", function () {
-    if (confirm('Remover "' + livroAberto.titulo + '" da estante?')) {
-        const posicao = livros.indexOf(livroAberto);
-        livros.splice(posicao, 1);
-        salvarDados();
+document.getElementById("modal-remover").addEventListener("click", async function () {
+    if (!confirm('Remover "' + livroAberto.titulo + '" da estante?')) return;
+    try {
+        await chamarApi("/api/livros/" + livroAberto.id, "DELETE");
+        await carregarDoServidor();
         renderizarEstante();
         fecharModal();
+    } catch (erro) {
+        alert("Não foi possível remover: " + erro.message);
     }
 });
 
@@ -367,6 +380,25 @@ async function carregarDoServidor() {
     const dados = await resposta.json();
     prateleiras = dados.prateleiras;
     livros = dados.livros;
+}
+
+async function chamarApi(url, metodo, corpo) {
+    const opcoes = { method: metodo };
+    if (corpo) {
+        opcoes.headers = { "Content-Type": "application/json" };
+        opcoes.body = JSON.stringify(corpo);
+    }
+
+    const resposta = await fetch(url, opcoes);
+
+    if (resposta.status === 204) {
+        return null;
+    }
+    const dados = await resposta.json();
+    if (!resposta.ok) {
+        throw new Error(dados.erro || "Erro " + resposta.status);
+    }
+    return dados;
 }
 
 async function iniciar() {
