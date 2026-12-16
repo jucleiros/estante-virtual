@@ -119,3 +119,52 @@ def atualizar_livro(livro_id, dados):
     if not alterou:
         return None
     return buscar_livro(livro_id)
+
+def buscar_prateleira(prateleira_id):
+    conexao = conectar()
+    linha = conexao.execute("SELECT * FROM prateleiras WHERE id = ?", (prateleira_id,)).fetchone()
+    conexao.close()
+    if linha is None:
+        return None
+    return dict(linha)
+
+def contar_livros(prateleira_id):
+    conexao = conectar()
+    linha = conexao.execute(
+        "SELECT COUNT(*) AS total FROM livros WHERE prateleiraId = ?", (prateleira_id,)
+    ).fetchone()
+    conexao.close()
+    return linha["total"]
+
+def criar_prateleira(nome):
+    conexao = conectar()
+    try:
+        with conexao:
+            cursor = conexao.execute("INSERT INTO prateleiras (nome) VALUES (?)", (nome,))
+            novo_id = cursor.lastrowid
+    finally:
+        conexao.close()
+    return buscar_prateleira(novo_id)
+
+def renomear_prateleira(prateleira_id, nome):
+    conexao = conectar()
+    try:
+        with conexao:
+            cursor = conexao.execute(
+                "UPDATE prateleiras SET nome = ? WHERE id = ?", (nome, prateleira_id)
+            )
+            alterou = cursor.rowcount > 0
+    finally:
+        conexao.close()
+    if not alterou:
+        return None
+    return buscar_prateleira(prateleira_id)
+
+def remover_prateleira(prateleira_id):
+    conexao = conectar()
+    try:
+        with conexao:
+            cursor = conexao.execute("DELETE FROM prateleiras WHERE id = ?", (prateleira_id,))
+            return cursor.rowcount > 0
+    finally:
+        conexao.close()

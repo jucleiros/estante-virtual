@@ -1,7 +1,7 @@
 import random
 import sqlite3
 from flask import Flask, jsonify, request
-from db import (criar_tabelas, listar_prateleiras, listar_livros, criar_livro, atualizar_livro, remover_livro)
+from db import (criar_tabelas, listar_prateleiras, listar_livros, criar_livro, atualizar_livro, remover_livro, buscar_prateleira, contar_livros, criar_prateleira, renomear_prateleira, remover_prateleira)
 
 app = Flask(__name__, static_folder="static", static_url_path="")
 criar_tabelas()
@@ -64,6 +64,44 @@ def delete_livro(livro_id):
     if not remover_livro(livro_id):
         return jsonify({"erro": "Livro não encontrado."}), 404
     return "", 204
+
+def validar_prateleira(dados):
+    if not isinstance(dados, dict):
+        return "Corpo da requisição inválido."
+    nome = dados.get("nome")
+    if not isinstance(nome, str) or nome.strip() == "":
+        return "O nome da prateleira é obrigatório."
+    return None
+
+@app.route("/api/prateleiras", methods=["POST"])
+def post_prateleira():
+    dados = request.get_json(silent=True)
+    erro = validar_prateleira(dados)
+    if erro:
+        return jsonify({"erro": erro}), 400
+    prateleira = criar_prateleira(dados["nome"].strip())
+    return jsonify(prateleira), 201
+
+@app.route("/api/prateleiras/<int:prateleira_id>", methods=["PUT"])
+def put_prateleira(prateleira_id):
+    dados = request.get_json(silent=True)
+    erro = validar_prateleira(dados)
+    if erro:
+        return jsonify({"erro": erro}), 400
+    prateleira = renomear_prateleira(prateleira_id, dados["nome"].strip())
+    if prateleira is None:
+        return jsonify({"erro": "Prateleira não encontrada."}), 404
+    return jsonify(prateleira)
+
+@app.route("/api/prateleiras/<int:prateleira_id>", methods=["DELETE"])
+def delete_prateleira(prateleira_id):
+    if buscar_prateleira(prateleira_id) is None:
+        return jsonify({"erro": "Prateleira não encontrada."}), 404
+    if contar_livros(prateleira_id) > 0:
+        return jsonify({"erro": "Só é possível remover prateleiras vazias."}), 409
+    remover_prateleira(prateleira_id)
+    return "", 204
+
 
 if __name__ == "__main__":
     app.run(debug=True)
