@@ -97,31 +97,14 @@ function criarPrateleira(prateleira) {
 
     const btnRenomear = document.createElement("button");
     btnRenomear.textContent = "Renomear";
-    btnRenomear.addEventListener("click", async function() {
-        const novoNome = prompt("Novo nome de prateleira:", prateleira.nome);
-        if (novoNome === null || novoNome.trim() === "") return;
-        try {
-            await chamarApi("/api/prateleiras/" + prateleira.id, "PUT", { nome: novoNome.trim() });
-            await recarregar();
-        } catch (erro) {
-            alert("Não foi possível renomear: " + erro.message);
-        }
+    btnRenomear.addEventListener("click", function() {
+        renomearPrateleira(prateleira);
     });
 
     const btnRemover = document.createElement("button");
     btnRemover.textContent = "Remover";
-    btnRemover.addEventListener("click", async function() {
-        if (livrosDaPrateleira.length > 0) {
-            alert("Só é possível remover prateleiras vazias. Mova ou remova os livros antes.");
-            return
-        }
-        if (!confirm('Remover a prateleira "' + prateleira.nome + '"?')) return;
-        try {
-            await chamarApi("/api/prateleiras/" + prateleira.id, "DELETE");
-            await recarregar();
-        } catch (erro) {
-            alert("Não foi possível remover: " + erro.message);
-        }
+    btnRemover.addEventListener("click", function() {
+        removerPrateleira(prateleira, livrosDaPrateleira);
     });
 
     cabecalho.append(titulo, btnRenomear, btnRemover);
@@ -289,6 +272,31 @@ document.getElementById("btn-nova-prateleira").addEventListener("click", async f
         alert("Não foi possível criar a prateleira: " + erro.message);
     }
 })
+
+async function renomearPrateleira(prateleira) {
+    const novoNome = prompt("Novo nome de prateleira:", prateleira.nome);
+    if (novoNome === null || novoNome.trim() === "") return;
+    try {
+        await chamarApi("/api/prateleiras/" + prateleira.id, "PUT", { nome: novoNome.trim() });
+        await recarregar();
+    } catch (erro) {
+        alert("Não foi possível renomear: " + erro.message);
+    }
+}
+
+async function removerPrateleira(prateleira, livrosDaPrateleira) {
+    if (livrosDaPrateleira.length > 0) {
+        alert("Só é possível remover prateleiras vazias. Mova ou remova os livros antes.");
+        return
+    }
+    if (!confirm('Remover a prateleira "' + prateleira.nome + '"?')) return;
+    try {
+        await chamarApi("/api/prateleiras/" + prateleira.id, "DELETE");
+        await recarregar();
+    } catch (erro) {
+        alert("Não foi possível remover: " + erro.message);
+    }
+}
 
 //===== 8. ZOOM =====
 function aplicarZoom() {
