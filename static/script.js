@@ -123,27 +123,32 @@ function criarPrateleira(prateleira) {
 
     const btnRenomear = document.createElement("button");
     btnRenomear.textContent = "Renomear";
-    btnRenomear.addEventListener("click", function() {
+    btnRenomear.addEventListener("click", async function() {
         const novoNome = prompt("Novo nome de prateleira:", prateleira.nome);
-        if (novoNome !== null && novoNome.trim() !== "") {
-            prateleira.nome = novoNome.trim();
-            salvarDados();
+        if (novoNome === null || novoNome.trim() === "") return;
+        try {
+            await chamarApi("/api/prateleiras/" + prateleira.id, "PUT", { nome: novoNome.trim() });
+            await carregarDoServidor();
             renderizarEstante();
+        } catch (erro) {
+            alert("Não foi possível renomear: " + erro.message);
         }
-    })
+    });
 
     const btnRemover = document.createElement("button");
     btnRemover.textContent = "Remover";
-    btnRemover.addEventListener("click", function() {
+    btnRemover.addEventListener("click", async function() {
         if (livrosDaPrateleira.length > 0) {
             alert("Só é possível remover prateleiras vazias. Mova ou remova os livros antes.");
             return
         }
-        if (confirm('Remover a prateleira "' + prateleira.nome + '"?')) {
-            const posicao = prateleiras.indexOf(prateleira);
-            prateleiras.splice(posicao, 1);
-            salvarDados();
+        if (!confirm('Remover a prateleira "' + prateleira.nome + '"?')) return;
+        try {
+            await chamarApi("/api/prateleiras/" + prateleira.id, "DELETE");
+            await carregarDoServidor();
             renderizarEstante();
+        } catch (erro) {
+            alert("Não foi possível remover: " + erro.message);
         }
     });
 
@@ -273,14 +278,18 @@ document.getElementById("modal-remover").addEventListener("click", async functio
     }
 });
 
-document.getElementById("btn-nova-prateleira").addEventListener("click", function() {
+document.getElementById("btn-nova-prateleira").addEventListener("click", async function() {
     const nome = prompt("Nome da nova prateleira:");
-    if (nome !== null && nome.trim() !== "") {
-        prateleiras.push({ id: Date.now(), nome: nome.trim() });
-        salvarDados();
+    if (nome === null || nome.trim() === "") return;
+    try {
+        await chamarApi("/api/prateleiras", "POST", { nome: nome.trim() });
+        await carregarDoServidor();
         renderizarEstante();
+    } catch (erro) {
+        alert("Não foi possível criar a prateleira: " + erro.message);
     }
 });
+
 //Exportar importar JSON
 function exportarDados() {
     const conteudo = {
