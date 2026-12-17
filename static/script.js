@@ -1,86 +1,64 @@
-//Modal - página que abre quando clica no livro
-const modal = document.getElementById("modal");
+//===== 1. ESTADO =====
+let prateleiras = [];
+let livros = [];
 let livroAberto = null;
+let livroEmEdicao = null;
+let zoom = 100;
 
-// Zoom - função de dar zoom na estante e suas respectivas mudanças de 
-let zoom = 100; 
+//===== 2. ELEMENTOS DA PÁGINA =====
 const estante = document.querySelector(".estante");
 const zoomValor = document.getElementById("zoom-valor");
+const modal = document.getElementById("modal");
+const modalForm = document.getElementById("modal-form");
+const form = document.getElementById("form-livro");
+const campoLido = document.getElementById("campo-lido");
+const camposLeitura = document.getElementById("campos-leitura");
+const inputArquivo = document.getElementById("arquivo-importar");
 
-function aplicarZoom() {
-    estante.style.zoom = zoom + "%";
-    zoomValor.textContent = zoom + "%";
-};
+//===== 3. SERVIDOR(API) =====
+async function chamarApi(url, metodo, corpo) {
+    const opcoes = { method: metodo };
+    if (corpo) {
+        opcoes.headers = { "Content-Type": "application/json" };
+        opcoes.body = JSON.stringify(corpo);
+    }
 
-document.getElementById("zoom-mais").addEventListener("click", function(){
-    zoom = Math.min(zoom + 10, 200);
-    aplicarZoom();
-});
+    const resposta = await fetch(url, opcoes);
 
-document.getElementById("zoom-menos").addEventListener("click", function () {
-  zoom = Math.max(zoom - 10, 60);
-  aplicarZoom();
-});
+    if (resposta.status === 204) {
+        return null;
+    }
+    const dados = await resposta.json();
+    if (!resposta.ok) {
+        throw new Error(dados.erro || "Erro " + resposta.status);
+    }
+    return dados;
+}
 
-// Função do Modal para abrir a janelinha ao clicar
-function abrirModal(livro) {
+async function carregarDoServidor() {
+    const resposta = await fetch("/api/dados");
+    if (!resposta.ok) {
+        throw new Error("Erro ao carregar dados: " + resposta.status);
+    }
+    const dados = await resposta.json();
+    prateleiras = dados.prateleiras;
+    livros = dados.livros;
+}
 
-    document.getElementById("modal-titulo").textContent = livro.titulo;
-    document.getElementById("modal-autor").textContent = livro.autor;
-    document.getElementById("modal-paginas").textContent = livro.paginas;
-    document.getElementById("modal-status").textContent = livro.lido ? "Lido" : "Não lido";
-    document.getElementById("modal-leitura").textContent = formatarData(livro.dataLeitura);
-    document.getElementById("modal-nota").textContent = livro.nota || "-";
-    document.getElementById("modal-resenha").textContent = livro.resenha || "Sem resenha";
-    livroAberto = livro;
-    document.getElementById("modal-alternar-lido").textContent = livro.lido ? "Marcar como não lido" : "Marcar como lido";
-  
-    modal.hidden = false;
+async function recarregar() {
+    await carregarDoServidor();
+    renderizarEstante();
+}
+
+//===== 4. DESENHO DA ESTANTE =====
+function calcularLargura(paginas){
+    return Math.min(Math.max(paginas/10, 24), 70)
 }
 
 function formatarData(data) {
     if (!data) return "-";
     return data.split("-").reverse().join("/");
-};
-
-// Mudar a largura do livro na estante
-function calcularLargura(paginas){
-    return Math.min(Math.max(paginas/10, 24), 70)
 }
-
-function fecharModal() {
-  modal.hidden = true;
-};
-
-document.getElementById("modal-fechar").addEventListener("click", fecharModal);
-modal.addEventListener("click", function(event){
-    if (event.target === modal) {
-        fecharModal();
-    };
-});
-document.addEventListener("keydown", function(event){
-    if (event.key === "Escape") {
-        fecharModal();
-    };
-});
-
-document.getElementById("modal-alternar-lido").addEventListener("click", async function () {
-    const atualizado = Object.assign({}, livroAberto, { lido: !livroAberto.lido });
-    try {
-        await chamarApi("/api/livros/" + livroAberto.id, "PUT", atualizado);
-        await carregarDoServidor();
-        renderizarEstante();
-        const livroNovo = livros.find(function (livro) {
-            return livro.id === livroAberto.id;
-        });
-        abrirModal(livroNovo);
-    } catch (erro) {
-        alert("Não foi possível atualizar: " + erro.message);
-    }
-});
-
-let prateleiras = [];
-let livros = [];
 
 function criarLivro(livro){
     const el = document.createElement("div");
@@ -93,7 +71,7 @@ function criarLivro(livro){
         abrirModal(livro);
     });
     return el;
-};
+}
 
 function criarPrateleira(prateleira) {
     const secao = document.createElement("section");
@@ -124,8 +102,7 @@ function criarPrateleira(prateleira) {
         if (novoNome === null || novoNome.trim() === "") return;
         try {
             await chamarApi("/api/prateleiras/" + prateleira.id, "PUT", { nome: novoNome.trim() });
-            await carregarDoServidor();
-            renderizarEstante();
+            await recarregar();
         } catch (erro) {
             alert("Não foi possível renomear: " + erro.message);
         }
@@ -141,8 +118,7 @@ function criarPrateleira(prateleira) {
         if (!confirm('Remover a prateleira "' + prateleira.nome + '"?')) return;
         try {
             await chamarApi("/api/prateleiras/" + prateleira.id, "DELETE");
-            await carregarDoServidor();
-            renderizarEstante();
+            await recarregar();
         } catch (erro) {
             alert("Não foi possível remover: " + erro.message);
         }
@@ -160,13 +136,64 @@ function renderizarEstante() {
     });
 }
 
+//===== 5. MODAL DE DETALHES =====
+function abrirModal(livro) {
+    document.getElementById("modal-titulo").textContent = livro.titulo;
+    document.getElementById("modal-autor").textContent = livro.autor;
+    document.getElementById("modal-paginas").textContent = livro.paginas;
+    document.getElementById("modal-status").textContent = livro.lido ? "Lido" : "Não lido";
+    document.getElementById("modal-leitura").textContent = formatarData(livro.dataLeitura);
+    document.getElementById("modal-nota").textContent = livro.nota || "-";
+    document.getElementById("modal-resenha").textContent = livro.resenha || "Sem resenha";
+    livroAberto = livro;
+    document.getElementById("modal-alternar-lido").textContent = livro.lido ? "Marcar como não lido" : "Marcar como lido";
+  
+    modal.hidden = false;
+}
 
-const modalForm = document.getElementById("modal-form");
-const form = document.getElementById("form-livro");
-const campoLido = document.getElementById("campo-lido");
-const camposLeitura = document.getElementById("campos-leitura");
-let livroEmEdicao = null;
+function fecharModal() {
+    modal.hidden = true;
+}
 
+document.getElementById("modal-fechar").addEventListener("click", fecharModal);
+
+modal.addEventListener("click", function(event){
+    if (event.target === modal) {
+        fecharModal();
+    };
+})
+
+document.getElementById("modal-alternar-lido").addEventListener("click", async function () {
+    const atualizado = Object.assign({}, livroAberto, { lido: !livroAberto.lido });
+    try {
+        await chamarApi("/api/livros/" + livroAberto.id, "PUT", atualizado);
+        await recarregar();
+        const livroNovo = livros.find(function (livro) {
+            return livro.id === livroAberto.id;
+        });
+        abrirModal(livroNovo);
+    } catch (erro) {
+        alert("Não foi possível atualizar: " + erro.message);
+    }
+})
+
+document.getElementById("modal-editar").addEventListener("click", function() {
+    fecharModal();
+    abrirFormulario(livroAberto);
+})
+
+document.getElementById("modal-remover").addEventListener("click", async function () {
+    if (!confirm('Remover "' + livroAberto.titulo + '" da estante?')) return;
+    try {
+        await chamarApi("/api/livros/" + livroAberto.id, "DELETE");
+        await recarregar();
+        fecharModal();
+    } catch (erro) {
+        alert("Não foi possível remover: " + erro.message);
+    }
+})
+
+//===== 6. FORMULÁRIO DE LIVRO =====
 function preencherSelectPrateleiras() {
     const select = document.getElementById("campo-prateleira");
     select.innerHTML = "";
@@ -238,55 +265,48 @@ form.addEventListener("submit", async function(event) {
         } else {
             await chamarApi("/api/livros", "POST", dados)
         }
-        await carregarDoServidor();
-        renderizarEstante();
+        await recarregar();
         fecharFormulario();
     } catch (erro) {
         alert("Não foi possível salvar: " + erro.message);
     }
-});
+})
 
 modalForm.addEventListener("click", function(event){
     if (event.target === modalForm) {
         fecharFormulario();
     };
-});
-document.addEventListener("keydown", function(event){
-    if (event.key === "Escape") {
-        fecharFormulario();
-    };
-});
+})
 
-document.getElementById("modal-editar").addEventListener("click", function() {
-    fecharModal();
-    abrirFormulario(livroAberto);
-});
-
-document.getElementById("modal-remover").addEventListener("click", async function () {
-    if (!confirm('Remover "' + livroAberto.titulo + '" da estante?')) return;
-    try {
-        await chamarApi("/api/livros/" + livroAberto.id, "DELETE");
-        await carregarDoServidor();
-        renderizarEstante();
-        fecharModal();
-    } catch (erro) {
-        alert("Não foi possível remover: " + erro.message);
-    }
-});
-
+//===== 7. PRATELEIRAS =====
 document.getElementById("btn-nova-prateleira").addEventListener("click", async function() {
     const nome = prompt("Nome da nova prateleira:");
     if (nome === null || nome.trim() === "") return;
     try {
         await chamarApi("/api/prateleiras", "POST", { nome: nome.trim() });
-        await carregarDoServidor();
-        renderizarEstante();
+        await recarregar();
     } catch (erro) {
         alert("Não foi possível criar a prateleira: " + erro.message);
     }
-});
+})
 
-//Exportar importar JSON
+//===== 8. ZOOM =====
+function aplicarZoom() {
+    estante.style.zoom = zoom + "%";
+    zoomValor.textContent = zoom + "%";
+}
+
+document.getElementById("zoom-mais").addEventListener("click", function(){
+    zoom = Math.min(zoom + 10, 200);
+    aplicarZoom();
+})
+
+document.getElementById("zoom-menos").addEventListener("click", function () {
+  zoom = Math.max(zoom - 10, 60);
+  aplicarZoom();
+})
+
+//===== 9. EXPORTAR E IMPORTAR =====
 function exportarDados() {
     const conteudo = {
         versao: 1,
@@ -308,11 +328,9 @@ function exportarDados() {
 
 document.getElementById("btn-exportar").addEventListener("click", exportarDados);
 
-const inputArquivo = document.getElementById("arquivo-importar");
-
 document.getElementById("btn-importar").addEventListener("click", function() {
     inputArquivo.click();
-});
+})
 
 inputArquivo.addEventListener("change", function () {
     const arquivo = inputArquivo.files[0];
@@ -324,7 +342,7 @@ inputArquivo.addEventListener("change", function () {
         inputArquivo.value = "";
     };
     leitor.readAsText(arquivo);
-});
+})
 
 async function importarDados(texto) {
     let dados;
@@ -347,8 +365,7 @@ async function importarDados(texto) {
 
     try{
         await chamarApi("/api/importar", "POST", dados);
-        await carregarDoServidor();
-        renderizarEstante();
+        await recarregar();
     } catch (erro) {
         alert("Não foi possível importar: " + erro.message);
     }
@@ -380,43 +397,22 @@ function dadosValidos(dados) {
     return prateleirasOk && livrosOk && prateleirasExistem;
 }
 
-async function carregarDoServidor() {
-    const resposta = await fetch("/api/dados");
-    if (!resposta.ok) {
-        throw new Error("Erro ao carregar dados: " + resposta.status);
-    }
-    const dados = await resposta.json();
-    prateleiras = dados.prateleiras;
-    livros = dados.livros;
-}
+//===== 10. TECLADO =====
+document.addEventListener("keydown", function(event){
+    if (event.key === "Escape") {
+        fecharModal();
+        fecharFormulario();
+    };
+})
 
-async function chamarApi(url, metodo, corpo) {
-    const opcoes = { method: metodo };
-    if (corpo) {
-        opcoes.headers = { "Content-Type": "application/json" };
-        opcoes.body = JSON.stringify(corpo);
-    }
-
-    const resposta = await fetch(url, opcoes);
-
-    if (resposta.status === 204) {
-        return null;
-    }
-    const dados = await resposta.json();
-    if (!resposta.ok) {
-        throw new Error(dados.erro || "Erro " + resposta.status);
-    }
-    return dados;
-}
-
+//===== 11. INICIALIZAÇÃO =====
 async function iniciar() {
     try {
-        await carregarDoServidor();
-        renderizarEstante();
+        await recarregar();
     } catch (erro) {
         console.error(erro);
         alert("Não foi possível carregar a estante. O servidor está rodando?")
     }
 }
 
-iniciar();
+iniciar()
