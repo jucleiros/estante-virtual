@@ -46,3 +46,6 @@ r = requests.post(BASE + "/prateleiras", json={"nome": "   "})
 print("inválida", r.status_code, r.json())                # esperado: 400
 r = requests.delete(BASE + "/prateleiras/99999")
 print("inexistente", r.status_code)                       # esperado: 404
+
+r = requests.post(BASE + "/importar", json={"prateleiras": [{"id": 1, "nome": "A"}], "livros": [{"id": 1}]})
+print("importar inválido", r.status_code, r.json())     # esperado: 400

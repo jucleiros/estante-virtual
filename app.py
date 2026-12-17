@@ -1,7 +1,7 @@
 import random
 import sqlite3
 from flask import Flask, jsonify, request
-from db import (criar_tabelas, listar_prateleiras, listar_livros, criar_livro, atualizar_livro, remover_livro, buscar_prateleira, contar_livros, criar_prateleira, renomear_prateleira, remover_prateleira)
+from db import (criar_tabelas, listar_prateleiras, listar_livros, criar_livro, atualizar_livro, remover_livro, buscar_prateleira, contar_livros, criar_prateleira, renomear_prateleira, remover_prateleira, substituir_dados)
 
 app = Flask(__name__, static_folder="static", static_url_path="")
 criar_tabelas()
@@ -101,6 +101,49 @@ def delete_prateleira(prateleira_id):
         return jsonify({"erro": "Só é possível remover prateleiras vazias."}), 409
     remover_prateleira(prateleira_id)
     return "", 204
+
+def validar_importacao(dados):
+    if not isinstance(dados, dict):
+        return "Arquivo inválido"
+    prateleiras = dados.get("prateleiras")
+    livros = dados.get("livros")
+    if not isinstance(prateleiras, list) or not isinstance(livros, list):
+        return "O arquivo precisa ter as listas 'prateleiras' e 'livros'."
+
+    for p in prateleiras:
+        if (not isinstance(p, dict) or not isinstance(p.get("id"), int)
+                or not isinstance(p.get("nome"), str) or p["nome"].strip() == ""):
+            return "Há uma prateleira inválida no arquivo."
+
+    ids_prateleiras = [p["id"] for p in prateleiras]
+
+    for l in livros:
+        erro = validar_livro(l)
+        if erro:
+            return "Livro inválido no arquivo: " + erro
+        if not isinstance(l.get("id"), int):
+            return "O id do livro precisa ser um número inteiro."
+        if not isinstance(l.get("altura"), int):
+            return "A altura do livro precisa ser um número inteiro."
+        if l["prateleiraId"] not in ids_prateleiras:
+            return 'O livro "' + l["titulo"] + '" aponta para uma prateleira que não existe no arquivo.'
+
+    return None
+
+@app.route("/api/importar", methods=["POST"])
+def post_importar():
+    dados = request.get_json(silent=True)
+    erro = validar_importacao(dados)
+    if erro:
+        return jsonify({"erro": erro}), 400
+    try:
+        substituir_dados(dados["prateleiras"], dados["livros"])
+    except sqlite3.IntegrityError:
+        return jsonify({"erro": "Arquivo inconsistente (ids repetidos?)."}), 400
+    return jsonify({
+        "prateleiras": len(dados["prateleiras"]),
+        "livros": len(dados["livros"])
+    })
 
 
 if __name__ == "__main__":
