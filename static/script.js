@@ -79,10 +79,6 @@ document.getElementById("modal-alternar-lido").addEventListener("click", async f
     }
 });
 
-function salvarDados() {
-    // provisório: na 6D e 6E cada ação passa a chamar a API
-}
-
 let prateleiras = [];
 let livros = [];
 
@@ -330,7 +326,7 @@ inputArquivo.addEventListener("change", function () {
     leitor.readAsText(arquivo);
 });
 
-function importarDados(texto) {
+async function importarDados(texto) {
     let dados;
     try {
         dados = JSON.parse(texto);
@@ -349,10 +345,13 @@ function importarDados(texto) {
         return;
     }
 
-    prateleiras = dados.prateleiras;
-    livros = dados.livros;
-    salvarDados();
-    renderizarEstante();
+    try{
+        await chamarApi("/api/importar", "POST", dados);
+        await carregarDoServidor();
+        renderizarEstante();
+    } catch (erro) {
+        alert("Não foi possível importar: " + erro.message);
+    }
 }
 
 function dadosValidos(dados) {
