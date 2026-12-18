@@ -1,3 +1,79 @@
+:root, [data-tema="madeira"] {
+    --fundo: #f1e6d2;
+    --texto: #3b2416;
+    --menu-fundo: #3b2416;
+    --menu-texto: #f4ead8;
+    --menu-titulo: #d9c4a0;
+    --menu-hover: #5a3a22;
+    --destaque: #d9a04e;
+    --destaque-texto: #2a170c;
+    --fonte-titulo: Lora, Georgia, serif;
+    --fonte-texto: Inter, system-ui, sans-serif;
+}
+
+body {
+    margin: 0;
+    font-family: var(--fonte-texto);
+    background: var(--fundo);
+    color: var(--texto);
+}
+
+.layout {
+    display: grid;
+    grid-template-columns: 240px 1fr;
+    min-height: 100vh;
+}
+
+.menu {
+    background: var(--menu-fundo);
+    color: var(--menu-texto);
+    padding: 28px 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+}
+
+.menu h1 {
+    font-family: var(--fonte-titulo);
+    font-size: 24px;
+    margin: 0 0 14px;
+}
+
+.menu h2 {
+    font-size: 11px;
+    letter-spacing: 0.12em;
+    text-transform: uppercase;
+    color: var(--menu-titulo);
+    margin: 16px 0 4px 10px;
+}
+
+.menu button {
+    background: none;
+    border: 0;
+    color: var(--menu-texto);
+    text-align: left;
+    font: inherit;
+    font-size: 14px;
+    padding: 8px 10px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.menu button:hover { background: var(--menu-hover); }
+
+.menu .principal {
+    background: var(--destaque);
+    color: var(--destaque-texto);
+    font-weight: 600;
+}
+
+.zoom { display: flex; align-items: center; gap: 6px; }
+.zoom span { font-size: 13px; min-width: 44px; text-align: center; }
+
+@media (max-width: 700px) {
+    .layout { grid-template-columns: 1fr; }
+}
+
 .estante{
     max-width: 900px;
     margin: 0 auto;

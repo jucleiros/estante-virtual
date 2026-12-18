@@ -4,28 +4,39 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Minha Estante Virtual</title>
+    <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
 </head>
 <body>
-    <h1>Estante de Julia</h1>
+    <div class="layout">
+        <aside class="menu">
+            <h1>Estante de Julia</h1>
 
-    <div class="controles-zoom">
-        <button id="zoom-menos">-</button>
-        <span id="zoom-valor">100%</span>
-        <button id="zoom-mais">+</button>
+            <h2>Livros</h2>
+            <button id="btn-novo-livro" class="principal">+ Adicionar livro</button>
+
+            <h2>Prateleiras</h2>
+            <button id="btn-nova-prateleira">+ Nova prateleira</button>
+
+            <h2>Visualização</h2>
+            <div class="zoom">
+                <button id="zoom-menos" aria-label="Diminuir zoom">-</button>
+                <span id="zoom-valor">100%</span>
+                <button id="zoom-mais" aria-label="Aumentar zoom">+</button>
+            </div>
+
+            <h2>Dados</h2>
+            <button id="btn-exportar">Exportar</button>
+            <button id="btn-importar">Importar</button>
+            <input type="file" id="arquivo-importar" accept=".json,application/json" hidden>
+
+            <!--Etapa 8: o grupo "Conta" entra aqui -->
+        </aside>
+
+        <main class="estante"></main>
     </div>
-
-    <div class="acoes">
-        <button id="btn-novo-livro">+ Adicionar livro</button>
-        <button id="btn-nova-prateleira">+ Nova prateleira</button>
-        <button id="btn-exportar">Exportar</button>
-        <button id="btn-importar">Importar</button>
-        <input type="file" id="arquivo-importar" accept=".json,application/json" hidden>
-    </div>
-
-    <main class="estante"></main>
-
+    
     <div class="modal" id="modal" hidden>
         <div class="modal-conteudo">
             <button id="modal-fechar" aria-label="Fechar">x</button>
@@ -67,5 +78,3 @@
 
 </body>
 </html>
-
-<!-- #dbb88a (a sua) · #c98f6b · #b5a27a · #a3b18a · #8fa3ad · #c9a0a0 -->
