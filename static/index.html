@@ -5,6 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Minha Estante Virtual</title>
     <link href="https://fonts.googleapis.com/css2?family=Lora:wght@500;700&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+    <script>
+        try {
+            document.documentElement.dataset.tema = localStorage.getItem("tema") || "madeira";
+        } catch (erro) {}
+    </script>
     <link rel="stylesheet" href="style.css">
     <script src="script.js" defer></script>
 </head>
@@ -30,6 +35,13 @@
             <button id="btn-exportar">Exportar</button>
             <button id="btn-importar">Importar</button>
             <input type="file" id="arquivo-importar" accept=".json,application/json" hidden>
+
+            <h2>Aparência</h2>
+            <select id="seletor-tema" aria-label="Tema da estante">
+                <option value="madeira">Madeira</option>
+                <option value="minimalista">Minimalista</option>
+                <option value="noturno">Noturno</option>
+            </select>
 
             <!--Etapa 8: o grupo "Conta" entra aqui -->
         </aside>

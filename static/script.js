@@ -14,6 +14,7 @@ const form = document.getElementById("form-livro");
 const campoLido = document.getElementById("campo-lido");
 const camposLeitura = document.getElementById("campos-leitura");
 const inputArquivo = document.getElementById("arquivo-importar");
+const seletorTema = document.getElementById("seletor-tema")
 
 //===== 3. SERVIDOR(API) =====
 async function chamarApi(url, metodo, corpo) {
@@ -413,6 +414,30 @@ document.addEventListener("keydown", function(event){
     };
 })
 
+//===== 11. TEMA =====
+const TEMAS = ["madeira", "minimalista", "noturno"];
+
+function aplicarTema(tema) {
+    document.documentElement.dataset.tema = tema;
+    try {
+        localStorage.setItem("tema", tema);
+    } catch (erro) {}
+}
+
+function iniciarTema() {
+    let tema = "madeira";
+    try {
+        const salvo = localStorage.getItem("tema");
+        if (TEMAS.includes(salvo)) tema = salvo;
+    } catch (erro) {}
+    aplicarTema(tema);
+    seletorTema.value = tema;
+}
+
+seletorTema.addEventListener("change", function () {
+    aplicarTema(seletorTema.value);
+});
+
 //===== 11. INICIALIZAÇÃO =====
 async function iniciar() {
     try {
@@ -423,4 +448,5 @@ async function iniciar() {
     }
 }
 
-iniciar()
+iniciarTema();
+iniciar();
