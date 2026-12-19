@@ -31,6 +31,12 @@ body {
     display: flex;
     flex-direction: column;
     gap: 4px;
+    position: sticky;
+    top: 0;
+    height: 100vh;
+    box-sizing: border-box;
+    overflow-y: auto;
+    align-self: start;
 }
 
 .menu h1 {
@@ -67,11 +73,17 @@ body {
     font-weight: 600;
 }
 
+.menu .principal:hover {
+    background: var(--destaque);
+    filter: brightness(1.1);
+}
+
 .zoom { display: flex; align-items: center; gap: 6px; }
 .zoom span { font-size: 13px; min-width: 44px; text-align: center; }
 
 @media (max-width: 700px) {
     .layout { grid-template-columns: 1fr; }
+    .menu { position: static; height: auto; }
 }
 
 .estante{
