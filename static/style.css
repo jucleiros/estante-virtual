@@ -10,6 +10,17 @@
     --destaque-texto: #2a170c;
     --fonte-titulo: Lora, Georgia, serif;
     --fonte-texto: Inter, system-ui, sans-serif;
+    --rack-fundo: linear-gradient(#4a2e18, #5b3a1d);
+    --rack-sombra: inset 0 8px 14px rgba(0, 0, 0, 0.35);
+    --tabua: linear-gradient(#b17a42, #7a4a22);
+    --tabua-altura: 14px;
+    --tabua-sombra: 0 6px 10px rgba(59, 36, 22, 0.35);
+    --link: #7a4a22;
+    --livro-texto: #fff8ec;
+    --livro-texto-nl: #f4ead8;
+    --livro-borda-nl: #d9c4a0;
+    --livro-0: #8e3a2b; --livro-1: #8a6118; --livro-2: #3b5a46;
+    --livro-3: #2d4766; --livro-4: #6e466e; --livro-5: #a4532f;
 }
 
 [data-tema="minimalista"] {
@@ -23,6 +34,17 @@
     --destaque: #1f6f6b;
     --destaque-texto: #ffffff;
     --fonte-titulo: Inter, system-ui, sans-serif;
+    --rack-fundo: transparent;
+    --rack-sombra: none;
+    --tabua: #d9d6cf;
+    --tabua-altura: 3px;
+    --tabua-sombra: none;
+    --link: #6b6a65;
+    --livro-texto: #1f1f1d;
+    --livro-texto-nl: #1f1f1d;
+    --livro-borda-nl: #8f8c84;
+    --livro-0: #f2cc8f; --livro-1: #a8c5b5; --livro-2: #b8c4e0;
+    --livro-3: #e6b8b0; --livro-4: #d4c5e2; --livro-5: #c9d6a8;
 }
 
 [data-tema="noturno"] {
@@ -35,6 +57,17 @@
     --menu-borda: #23262d;
     --destaque: #e0a458;
     --destaque-texto: #1a1205;
+    --rack-fundo: linear-gradient(#171a20, #1e222a);
+    --rack-sombra: inset 0 8px 14px rgba(0, 0, 0, 0.4);
+    --tabua: #3a3f4a;
+    --tabua-altura: 8px;
+    --tabua-sombra: 0 6px 10px rgba(0, 0, 0, 0.45);
+    --link: #c9b27c;
+    --livro-texto: #f5f1e8;
+    --livro-texto-nl: #e8e6e1;
+    --livro-borda-nl: #8b909a;
+    --livro-0: #a33b4c; --livro-1: #2b6a70; --livro-2: #8a6a1a;
+    --livro-3: #4b4ea0; --livro-4: #7a4a8a; --livro-5: #5a6b2a;
 }
 
 body {
@@ -46,7 +79,7 @@ body {
 
 .layout {
     display: grid;
-    grid-template-columns: 240px 1fr;
+    grid-template-columns: 240px minmax(0, 1fr);
     min-height: 100vh;
 }
 
@@ -127,48 +160,91 @@ body {
     .menu { position: static; height: auto; }
 }
 
+.area-estante { overflow: auto; }
+
 .estante{
-    max-width: 900px;
+    max-width: 1000px;
     margin: 0 auto;
-    padding: 20px;
-    background: #8b5a2b;
-    border-radius: 8px;
+    padding: 24px 36px;
 }
 
-.prateleira{
-    margin-bottom: 20px;
+.prateleira{ margin-bottom: 20px; }
+
+.prateleira::after {
+    content: "";
+    display: block;
+    height: var(--tabua-altura);
+    background: var(--tabua);
+    box-shadow: var(--tabua-sombra);
+    border-radius: 0 0 4px 4px;
+}
+
+.prateleira-cabecalho{
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 8px;
+}
+
+.prateleira-nome {
+    font-family: var(--fonte-titulo);
+    font-size: 20px;
+    margin: 0;
+}
+
+.prateleira-cabecalho button {
+    background: none;
+    border: 0;
+    font: inherit;
+    font-size: 12px;
+    color: var(--link);
+    text-decoration: underline;
+    cursor: pointer;
+    padding: 2px;
 }
 
 .livros{
     display: flex;
     align-items: flex-end;
-    gap: 4px;
-    border-bottom: 10px solid #5a3a1a;
-    padding: 0 10px;
-    min-height: 60px;
+    gap: 5px;
+    padding: 0 18px;
+    min-height: 140px;
+    background: var(--rack-fundo);
+    box-shadow: var(--rack-sombra);
+    border-radius: 6px 6px 0 0;
 }
 
-.livro{
-    --cor: #dbb88a;
+.livro {
+    --cor: var(--livro-0);
     width: var(--largura, 30px);
     height: var(--altura, 100px);
+    box-sizing: border-box;
     writing-mode: vertical-rl;
-    color: #3b2412;
-    font-family: Arial, Helvetica, sans-serif;
-    font-size: small;
-    border: 3px solid var(--cor);
+    font-family: var(--fonte-texto);
+    font-size: 12px;
+    line-height: 1.2;
+    padding: 8px 0;
+    padding-right: calc((var(--largura, 30px) - 4px - 1.2em) / 2);
+    border: 2px solid var(--cor);
+    border-radius: 3px 3px 0 0;
     overflow: hidden;
     text-overflow: ellipsis;
     white-space: nowrap;
     cursor: pointer;
+    transition: transform 0.15s ease;
 }
+
+.livro:hover { transform: translateY(-4px); }
 
 .livro.lido{
-    background-color: var(--cor);
+    background: var(--cor);
+    color: var(--livro-texto);
 }
 
-.livro.nao-lido{
-    background-color: color-mix(in srgb, var(--cor) 50%, transparent);
+.livro.nao-lido {
+    background: color-mix(in srgb, var(--cor) 22%, transparent);
+    color: var(--livro-texto-nl);
+    border: 2px dashed var(--livro-borda-nl);
 }
 
 .modal{
@@ -197,10 +273,4 @@ body {
 label {
     display: block;
     margin-bottom: 8px;
-}
-
-.prateleira-cabecalho{
-    display: flex;
-    align-items: center;
-    gap: 10px;
 }

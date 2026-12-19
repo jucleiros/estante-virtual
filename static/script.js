@@ -67,6 +67,7 @@ function criarLivro(livro){
     el.textContent = livro.titulo;
     el.style.setProperty("--altura", livro.altura + "px");
     el.style.setProperty("--largura", calcularLargura(livro.paginas) + "px");
+    el.style.setProperty("--cor", "var(--livro-" + (livro.id % 6) + ")");
 
     el.addEventListener("click", function(){
         abrirModal(livro);
@@ -438,7 +439,7 @@ seletorTema.addEventListener("change", function () {
     aplicarTema(seletorTema.value);
 });
 
-//===== 11. INICIALIZAÇÃO =====
+//===== 12. INICIALIZAÇÃO =====
 async function iniciar() {
     try {
         await recarregar();
