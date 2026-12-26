@@ -1,3 +1,4 @@
+/* ===== 1. TEMAS (variáveis) ===== */
 :root, [data-tema="madeira"] {
     --fundo: #f1e6d2;
     --texto: #3b2416;
@@ -105,6 +106,7 @@
     --foco: #e0a458;
 }
 
+/* ===== 2. BASE ===== */
 body {
     margin: 0;
     font-family: var(--fonte-texto);
@@ -112,6 +114,30 @@ body {
     color: var(--texto);
 }
 
+label {
+    display: block;
+    margin-bottom: 14px;
+    font-size: 13px;
+    font-weight: 600;
+}
+
+input, select, textarea {
+    box-sizing: border-box;
+    width: 100%;
+    margin-top: 4px;
+    padding: 8px 10px;
+    background: var(--campo-fundo);
+    color: var(--modal-texto);
+    border: 1px solid var(--campo-borda);
+    border-radius: 6px;
+    font: inherit;
+    font-weight: 400;
+}
+
+input[type="checkbox"] { width: auto; margin: 0 8px 0 0; }
+textarea { min-height: 80px; resize: vertical; }
+
+/* ===== 3. LAYOUT E MENU ===== */
 .layout {
     display: grid;
     grid-template-columns: 240px minmax(0, 1fr);
@@ -193,6 +219,7 @@ body {
     .menu { position: static; height: auto; }
 }
 
+/* ===== 4. ESTANTE ===== */
 .area-estante { overflow: auto; }
 
 .estante{
@@ -280,6 +307,7 @@ body {
     border: 2px dashed var(--livro-borda-nl);
 }
 
+/* ===== 5. MODAIS ===== */
 .modal{
     position: fixed;
     inset: 0;
@@ -372,29 +400,7 @@ body {
     filter: brightness(1.1);
 }
 
-label {
-    display: block;
-    margin-bottom: 14px;
-    font-size: 13px;
-    font-weight: 600;
-}
-
-input, select, textarea {
-    box-sizing: border-box;
-    width: 100%;
-    margin-top: 4px;
-    padding: 8px 10px;
-    background: var(--campo-fundo);
-    color: var(--modal-texto);
-    border: 1px solid var(--campo-borda);
-    border-radius: 6px;
-    font: inherit;
-    font-weight: 400;
-}
-
-input[type="checkbox"] { width: auto; margin: 0 8px 0 0; }
-textarea { min-height: 80px; resize: vertical; }
-
+/* ===== 6. ACESSIBILIDADE ===== */
 button:focus-visible,
 input:focus-visible,
 select:focus-visible,
@@ -405,3 +411,9 @@ textarea:focus-visible,
 }
 
 .livro:focus-visible { transform: translateY(-4px); }
+
+@media (prefers-reduced-motion: reduce) {
+    .livro { transition: none; }
+    .livro:hover { transform: none; }
+    .livro:focus-visible { transform: none; }
+}
