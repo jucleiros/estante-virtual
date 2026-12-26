@@ -79,12 +79,18 @@ estante-virtual/
 }
 ```
 
+## Temas
+
+| Madeira (padrão) | Minimalista | Noturno |
+|---|---|---|
+
 ## Roadmap
 
 - [x] Estante visual com prateleiras, zoom e detalhes do livro
 - [x] Adicionar, editar e remover livros e prateleiras
 - [x] Banco de dados SQLite e API com Flask
 - [x] Exportar e importar JSON
+- [x] Menu lateral e temas
 - [ ] Contas de usuário (login e estante própria)
 - [ ] Estantes públicas compartilháveis
 - [ ] Hospedagem na internet
