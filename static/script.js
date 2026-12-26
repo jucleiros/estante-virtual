@@ -68,6 +68,15 @@ function criarLivro(livro){
     el.style.setProperty("--altura", livro.altura + "px");
     el.style.setProperty("--largura", calcularLargura(livro.paginas) + "px");
     el.style.setProperty("--cor", "var(--livro-" + (livro.id % 6) + ")");
+    el.tabIndex = 0;
+    el.setAttribute("role", "button");
+    el.setAttribute("aria-label", livro.titulo + (livro.lido ? ", lido" : ", não lido"));
+    el.addEventListener("keydown", function (event) {
+        if (event.key === "Enter" || event.key === " ") {
+            event.preventDefault();
+            abrirModal(livro);
+        }
+    });
 
     el.addEventListener("click", function(){
         abrirModal(livro);
